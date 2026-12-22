@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiggy SafeMeal Pass — Interactive Prototype (Food for Thought 2.0)</title>
+  <style>
+    :root {
+      --orange: #FC8019;
+      --orange-dark: #E06B0B;
+      --orange-soft: #FFF4EA;
+      --navy: #0F1F4B;
+      --navy-light: #1B3069;
+      --emerald: #16A34A;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --teal: #0D9488;
+      --teal-soft: #F0FDFA;
+      --amber: #F59E0B;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --canvas: #F4F6FB;
+      --card: #FFFFFF;
+      --border: #DCE3EE;
+      --text: #111827;
+      --text-muted: #64748B;
+      --text-subtle: #94A3B8;
+      --radius: 16px;
+      --shadow-sm: 0 2px 6px rgba(15, 31, 75, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 31, 75, 0.08);
+      --shadow-phone: 0 28px 70px rgba(15, 31, 75, 0.22), 0 0 0 1px rgba(15, 31, 75, 0.08);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--canvas);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+    /* ============================================
+       3-COLUMN DESKTOP STAGE
+       ============================================ */
+    .stage-wrapper {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 300px minmax(410px, 1fr) 360px;
+      gap: 20px;
+      padding: 20px 24px 16px;
+      max-width: 1480px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .disclaimer-bar {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 8px 16px 14px;
+    }
+    .disclaimer-bar span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* ============================================
+       LEFT & RIGHT RAILS
+       ============================================ */
+    .rail {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 20px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+    }
+
+    .rail-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--orange), #FF9B42);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(252, 128, 25, 0.3);
+    }
+    .rail-brand h1 { font-size: 15px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .rail-brand p { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .sim-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ADE80;
+      animation: pulseDot 1.8s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .rail-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .stepper { display: flex; flex-direction: column; gap: 8px; }
+    .step-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FAFBFD;
+      width: 100%;
+    }
+    .step-btn:hover { border-color: #CBD5E1; background: #F1F5F9; }
+    .step-btn.active { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 2px 10px rgba(252, 128, 25, 0.14); }
+    .step-btn.done { border-color: var(--emerald-border); background: var(--emerald-soft); }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      color: var(--navy);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-btn.active .step-num { background: var(--orange); color: #fff; }
+    .step-btn.done .step-num { background: var(--emerald); color: #fff; }
+    .step-meta strong { display: block; font-size: 12.5px; font-weight: 700; color: var(--navy); }
+    .step-meta span { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .wow-pill {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #92400E;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .rail-actions {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-outline {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-outline:hover { background: #F1F5F9; }
+    .btn-outline.emerald {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+      color: #166534;
+    }
+    .btn-outline.emerald:hover { background: #D1FAE5; }
+
+    /* ============================================
+       CENTER STAGE: 390px PHONE MOCKUP
+       ============================================ */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 4px;
+    }
+    .phone-frame {
+      width: 390px;
+      height: 800px;
+      background: var(--canvas);
+      border-radius: 46px;
+      border: 10px solid var(--navy);
+      box-shadow: var(--shadow-phone);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .status-bar {
+      height: 44px;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      flex-shrink: 0;
+      position: relative;
+      border-bottom: 1px solid #F1F5F9;
+      z-index: 20;
+    }
+    .status-time { font-size: 13px; font-weight: 700; color: var(--navy); }
+    .dynamic-island {
+      width: 96px;
+      height: 24px;
+      background: #0A1024;
+      border-radius: 999px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 9px;
+    }
+    .island-lens { width: 8px; height: 8px; border-radius: 50%; background: #1E293B; border: 1px solid #334155; }
+    .status-icons { display: flex; align-items: center; gap: 5px; color: var(--navy); }
+
+    .app-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--canvas);
+      padding-bottom: 24px;
+      scroll-behavior: smooth;
+    }
+    .app-viewport::-webkit-scrollbar { width: 4px; }
+    .app-viewport::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+
+    .screen { display: none; animation: screenIn 0.22s ease; }
+    .screen.active { display: block; }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .bottom-nav {
+      height: 68px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+      padding: 6px 8px 10px;
+      z-index: 20;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      border-radius: 12px;
+      position: relative;
+    }
+    .nav-btn.active { color: var(--orange); font-weight: 700; }
+    .nav-dot {
+      position: absolute;
+      top: 6px;
+      right: 22px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 1.5px solid #fff;
+      display: none;
+    }
+    .nav-btn.has-badge .nav-dot { display: block; }
+
+    /* ============================================
+       IN-APP UI COMPONENTS
+       ============================================ */
+    .app-header {
+      background: var(--card);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .loc-wrap strong { display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 800; color: var(--navy); }
+    .loc-wrap span { display: block; font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .avatar-r {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 2px solid var(--emerald);
+    }
+
+    .pad { padding: 14px 16px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow-sm); }
+
+    .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .pill-green { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .pill-orange { background: var(--orange-soft); color: var(--orange-dark); border: 1px solid #FED7AA; }
+    .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #99F6E4; }
+    .pill-amber { background: var(--amber-soft); color: #92400E; border: 1px solid var(--amber-border); }
+    .pill-gray { background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--orange), #FF9638);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(252, 128, 25, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, var(--orange-dark), var(--orange)); }
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .verified-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: var(--emerald-soft);
+      border-bottom: 1px solid var(--emerald-border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #166534;
+    }
+
+    .alert-card {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .alert-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #FEF3C7;
+      color: #D97706;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .alert-card strong { font-size: 12.5px; color: #78350F; display: block; margin-bottom: 2px; }
+    .alert-card p { font-size: 11.5px; color: #92400E; line-height: 1.4; }
+
+    .hero-banner {
+      background: linear-gradient(145deg, var(--navy) 0%, #193170 60%, #243C7D 100%);
+      border-radius: 18px;
+      padding: 18px 16px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(252, 128, 25, 0.22);
+      right: -35px;
+      top: -35px;
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-flex;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      color: #FDE68A;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero-banner h2 { font-size: 19px; font-weight: 800; line-height: 1.22; margin-bottom: 6px; position: relative; z-index: 1; }
+    .hero-banner p { font-size: 12px; color: #CBD5E1; margin-bottom: 14px; position: relative; z-index: 1; }
+    .hero-stats { display: flex; gap: 8px; margin-bottom: 14px; position: relative; z-index: 1; }
+    .hero-stat { flex: 1; background: rgba(255,255,255,0.1); border-radius: 10px; padding: 8px; text-align: center; }
+    .hero-stat strong { display: block; font-size: 14px; font-weight: 800; color: #fff; }
+    .hero-stat span { font-size: 9.5px; color: #CBD5E1; }
+
+    .section-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 8px; }
+    .eco-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .eco-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .eco-card strong { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 2px; }
+    .eco-card span { display: block; font-size: 10px; color: var(--text-muted); line-height: 1.3; }
+    .eco-card.highlight { border-color: var(--orange); background: var(--orange-soft); }
+
+    .slot-switcher { display: grid; grid-template-columns: 1fr 1fr; background: #E8EDF5; padding: 3px; border-radius: 12px; gap: 3px; }
+    .slot-btn { padding: 8px 6px; border-radius: 9px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .slot-btn.active { background: var(--card); color: var(--navy); box-shadow: var(--shadow-sm); }
+
+    .chips-row { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px 8px; background: var(--card); border-bottom: 1px solid var(--border); scrollbar-width: none; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip { padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid var(--border); background: #F8FAFC; color: var(--text-muted); }
+    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .kitchen-card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 13px; cursor: pointer; }
+    .kitchen-card:hover { border-color: #94A3B8; }
+    .kitchen-card.selected { border-color: var(--orange); box-shadow: 0 4px 16px rgba(252, 128, 25, 0.14); }
+    .k-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .k-top h3 { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .k-rating { display: inline-flex; align-items: center; gap: 3px; background: var(--emerald); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 7px; flex-shrink: 0; }
+    .k-dish { font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 8px; }
+    .k-audit { display: flex; flex-wrap: wrap; gap: 8px; font-size: 10.5px; color: var(--text-muted); background: #F8FAFC; padding: 7px 9px; border-radius: 9px; border: 1px solid #EEF2F6; margin-bottom: 8px; }
+    .k-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: space-between; }
+
+    .price-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; }
+    .price-row { display: flex; justify-content: space-between; font-size: 12px; color: #334155; padding: 4px 0; }
+    .price-row.total { border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 9px; font-size: 14px; font-weight: 800; color: var(--navy); }
+    .strike { text-decoration: line-through; color: var(--text-subtle); margin-right: 5px; font-size: 11px; }
+
+    .pay-option { display: flex; align-items: center; gap: 11px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; width: 100%; text-align: left; }
+    .pay-option.selected { border-color: var(--orange); background: var(--orange-soft); }
+    .radio-ring { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #CBD5E1; display: grid; place-items: center; flex-shrink: 0; }
+    .pay-option.selected .radio-ring { border-color: var(--orange); }
+    .pay-option.selected .radio-ring::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); }
+
+    .spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .success-card { text-align: center; padding: 24px 16px; background: var(--emerald-soft); border: 1.5px solid var(--emerald-border); border-radius: 18px; }
+    .success-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--emerald); color: #fff; display: grid; place-items: center; margin: 0 auto 12px; box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3); }
+
+    .batch-banner { background: linear-gradient(135deg, var(--teal), #0F766E); color: #fff; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px; }
+    .batch-icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.18); display: grid; place-items: center; flex-shrink: 0; }
+
+    .timeline { display: flex; flex-direction: column; padding: 6px 2px; }
+    .tl-item { display: flex; gap: 12px; position: relative; padding-bottom: 16px; }
+    .tl-item:last-child { padding-bottom: 2px; }
+    .tl-item::before { content: ''; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: #E2E8F0; }
+    .tl-item:last-child::before { display: none; }
+    .tl-item.done::before { background: var(--emerald); }
+    .tl-dot { width: 24px; height: 24px; border-radius: 50%; background: #E2E8F0; color: #64748B; display: grid; place-items: center; flex-shrink: 0; z-index: 1; font-size: 11px; font-weight: 800; }
+    .tl-item.done .tl-dot { background: var(--emerald); color: #fff; }
+    .tl-item.current .tl-dot { background: var(--orange); color: #fff; box-shadow: 0 0 0 5px rgba(252, 128, 25, 0.2); }
+    .tl-body strong { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy); }
+    .tl-body span { font-size: 11px; color: var(--text-muted); }
+
+    .wow-card { background: linear-gradient(145deg, #FFFBEB, #FEF3C7); border: 2px solid var(--amber); border-radius: 18px; padding: 15px; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.18); }
+    .wow-glow-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #D97706, #F59E0B);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35);
+      animation: glowPulse 2.2s infinite;
+    }
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35); }
+      50% { box-shadow: 0 8px 26px rgba(245, 158, 11, 0.6); }
+    }
+
+    .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; }
+    .day-card.paused { background: #F8FAFC; border-style: dashed; border-color: #94A3B8; }
+    .day-card.paused .day-dish { opacity: 0.55; text-decoration: line-through; }
+    .day-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .day-name { font-size: 11.5px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.04em; }
+    .day-dish { font-size: 12.5px; font-weight: 700; color: #1E293B; }
+    .day-kitchen { font-size: 10.5px; color: var(--text-muted); margin-bottom: 8px; }
+    .day-actions { display: flex; gap: 7px; }
+    .btn-mini { flex: 1; padding: 7px 8px; border-radius: 9px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); background: #F8FAFC; color: var(--navy); }
+    .btn-mini:hover { background: #E2E8F0; }
+    .btn-mini.pause-hint { border-color: var(--amber); background: var(--amber-soft); color: #92400E; }
+    .btn-mini.resume { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .switch { width: 44px; height: 24px; background: #CBD5E1; border-radius: 999px; position: relative; flex-shrink: 0; transition: background 0.18s ease; }
+    .switch.on { background: var(--emerald); }
+    .switch::after { content: ''; width: 18px; height: 18px; border-radius: 50%; background: #fff; position: absolute; top: 3px; left: 3px; transition: transform 0.18s ease; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+    .switch.on::after { transform: translateX(20px); }
+
+    /* ============================================
+       MODALS, SHEETS & TOAST
+       ============================================ */
+    .phone-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 31, 75, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      backdrop-filter: blur(2px);
+    }
+    .phone-overlay.open { display: flex; }
+    .phone-sheet { width: 100%; max-height: 86%; background: var(--card); border-radius: 22px 22px 0 0; padding: 16px; overflow-y: auto; animation: sheetUp 0.22s ease; }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 38px; height: 4px; background: #CBD5E1; border-radius: 999px; margin: 0 auto 12px; }
+    .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .sheet-header h3 { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .close-btn { width: 28px; height: 28px; border-radius: 50%; background: #F1F5F9; color: var(--navy); display: grid; place-items: center; font-weight: 800; }
+
+    .prompt-btn { width: 100%; text-align: left; padding: 10px 12px; border-radius: 11px; border: 1px solid #99F6E4; background: var(--teal-soft); color: #115E59; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+    .prompt-btn:hover { background: #CCFBF1; }
+
+    .star-row { display: flex; justify-content: center; gap: 6px; margin: 10px 0 12px; }
+    .star-btn { color: #CBD5E1; padding: 3px; }
+    .star-btn.lit { color: var(--amber); }
+
+    .phone-toast {
+      position: absolute;
+      bottom: 80px;
+      left: 16px;
+      right: 16px;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(15, 31, 75, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .phone-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ============================================
+       RIGHT RAIL: MCP CONSOLE & ECONOMICS
+       ============================================ */
+    .mcp-console {
+      background: #0B1226;
+      border-radius: 14px;
+      padding: 12px;
+      color: #E2E8F0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .mcp-console::-webkit-scrollbar { width: 4px; }
+    .mcp-console::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    .mcp-entry { background: #131E3A; border: 1px solid #24355E; border-radius: 10px; padding: 9px; }
+    .mcp-entry-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .mcp-fn { color: #38BDF8; font-weight: 700; font-size: 10.5px; }
+    .mcp-time { color: #94A3B8; font-size: 9.5px; }
+    .mcp-json { color: #A7F3D0; white-space: pre-wrap; word-break: break-word; font-size: 10px; line-height: 1.4; }
+
+    .econ-card { background: linear-gradient(145deg, var(--emerald-soft), #fff); border: 1px solid var(--emerald-border); border-radius: 14px; padding: 13px; }
+    .econ-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; color: #1E293B; }
+    .econ-row strong { color: var(--navy); }
+    .econ-highlight { margin-top: 8px; padding: 8px 10px; background: var(--emerald); color: #fff; border-radius: 10px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
+
+    /* ============================================
+       GLOBAL UNIT ECONOMICS MODAL
+       ============================================ */
+    .global-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 31, 75, 0.6);
+      z-index: 100;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+    .global-modal-backdrop.open { display: flex; }
+    .global-modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(15, 31, 75, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .ue-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.5px; }
+    .ue-table th { text-align: left; padding: 8px 10px; background: var(--navy); color: #fff; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .ue-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    .ue-table tr.total td { background: var(--emerald-soft); font-weight: 800; color: #166534; border-bottom: none; }
+
+    /* ============================================
+       MOBILE DRAWERS (<960px)
+       ============================================ */
+    .mobile-fab-bar { display: none; position: fixed; top: 12px; right: 12px; z-index: 80; gap: 6px; }
+    .fab-btn { padding: 7px 11px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 6px 18px rgba(15, 31, 75, 0.25); }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 31, 75, 0.55); z-index: 90; padding: 20px 14px; align-items: center; justify-content: center; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel { width: 100%; max-width: 400px; max-height: 85vh; overflow-y: auto; background: var(--card); border-radius: 20px; padding: 18px; box-shadow: 0 20px 60px rgba(15, 31, 75, 0.35); }
+
+    @media (max-width: 960px) {
+      .stage-wrapper { display: block; padding: 0; }
+      .rail, .disclaimer-bar { display: none; }
+      .phone-stage { padding: 0; }
+      .phone-frame { width: 100%; height: 100dvh; border: none; border-radius: 0; box-shadow: none; }
+      .status-bar { display: none; }
+      .mobile-fab-bar { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Floating Controls -->
+  <div class="mobile-fab-bar">
+    <button class="fab-btn" onclick="openDrawer('steps')">Steps</button>
+    <button class="fab-btn" style="background:var(--emerald);" onclick="openEconModal()">Economics</button>
+    <button class="fab-btn" style="background:var(--teal);" onclick="openDrawer('mcp')">MCP</button>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div class="drawer-backdrop" id="mobileDrawer" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer-panel">
+      <div class="sheet-header">
+        <h3 id="drawerTitle">Demo Walkthrough</h3>
+        <button class="close-btn" onclick="closeDrawer()">✕</button>
+      </div>
+      <div id="drawerBody"></div>
+    </div>
+  </div>
+
+  <!-- Unit Economics Snapshot Modal -->
+  <div class="global-modal-backdrop" id="econModal" onclick="if(event.target===this) closeEconModal()">
+    <div class="global-modal">
+      <div class="sheet-header">
+        <div>
+          <h3>Unit Economics Snapshot (Estimate)</h3>
+          <span style="font-size:11.5px;color:var(--text-muted);">1 Campus · 150 students × 20 meals/mo = 3,000 meals/mo</span>
+        </div>
+        <button class="close-btn" onclick="closeEconModal()">✕</button>
+      </div>
+      <table class="ue-table">
+        <thead>
+          <tr><th>Line Item</th><th>Calculation (estimate)</th><th style="text-align:right;">Monthly (₹)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GMV (Meal Value)</td><td>3,000 meals × ₹120</td><td class="tabular" style="text-align:right;font-weight:700;">₹3,60,000</td></tr>
+          <tr><td>Swiggy Revenue</td><td>18% comm. (₹64,800) + ₹5 fee (₹15,000)</td><td class="tabular" style="text-align:right;font-weight:700;">₹79,800</td></tr>
+          <tr><td>Batched Delivery Cost</td><td>3,000 × ₹4.50/meal (10 meals/trip)</td><td class="tabular" style="text-align:right;">(₹13,500)</td></tr>
+          <tr><td>QR Seal &amp; Hygiene Audit</td><td>3,000 × ₹3.00/meal</td><td class="tabular" style="text-align:right;">(₹9,000)</td></tr>
+          <tr class="total"><td>Contribution Margin*</td><td>₹19.10 / meal · 15.9% of GMV</td><td class="tabular" style="text-align:right;">₹57,300</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:14px;">*Before customer support, tech &amp; corporate overheads. Every number is an estimate for Swiggy Food for Thought 2.0.</p>
+      <button class="btn-secondary" onclick="closeEconModal()">Close Snapshot</button>
+    </div>
+  </div>
+
+  <!-- 3-COLUMN DESKTOP STAGE -->
+  <div class="stage-wrapper">
+
+    <!-- LEFT RAIL -->
+    <aside class="rail">
+      <div class="rail-brand">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 6v6c0 5.5 3.4 9.7 8 10 4.6-.3 8-4.5 8-10V6l-8-4z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Swiggy SafeMeal Pass</h1>
+          <p>Food for Thought 2.0 Prototype</p>
+        </div>
+      </div>
+
+      <div class="sim-badge">
+        <span class="sim-dot"></span>
+        Interactive Prototype · Simulated Data
+      </div>
+
+      <div class="rail-title">Riya's 6-Step Demo Walkthrough</div>
+      <div class="stepper" id="desktopStepper"></div>
+
+      <div class="rail-actions">
+        <button class="btn-outline emerald" onclick="openEconModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Unit Economics Snapshot
+        </button>
+        <button class="btn-outline" onclick="resetDemo()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+          Reset Demo
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE: 390px MOBILE PHONE MOCKUP -->
+    <main class="phone-stage">
+      <div class="phone-frame">
+
+        <div class="status-bar">
+          <span class="status-time">7:30</span>
+          <div class="dynamic-island"><span class="island-lens"></span></div>
+          <div class="status-icons">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="10" width="3" height="10" rx="1"/><rect x="12" y="6" width="3" height="14" rx="1"/><rect x="17" y="2" width="3" height="18" rx="1"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+            <svg width="18" height="12" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="1" width="19" height="12" rx="3"/><rect x="3" y="3" width="14" height="8" rx="1.5" fill="currentColor"/><path d="M22 4.5v5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <div class="app-viewport" id="appViewport">
+
+          <!-- SCREEN 1: HOME / TRIGGER -->
+          <section class="screen active" id="screen-home">
+            <div class="app-header">
+              <div class="loc-wrap">
+                <strong>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#FC8019"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+                  Block C Hostel · Rack #14
+                </strong>
+                <span>Riya · 2nd-Year B.Tech Hosteller</span>
+              </div>
+              <div class="avatar-r">R</div>
+            </div>
+
+            <div class="verified-strip">
+              <span style="display:flex;align-items:center;gap:5px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><path d="M12 2L4 6v6c0 5.5 3.4 9.7 8 10 4.6-.3 8-4.5 8-10V6l-8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+                Student Rewards Verified
+              </span>
+              <span class="pill pill-green">ID #STU-2026</span>
+            </div>
+
+            <div class="pad stack">
+              <div class="alert-card">
+                <div class="alert-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div>
+                  <strong>7:30 PM · Skipped hostel mess dinner?</strong>
+                  <p>Switch to hygiene-verified daily meals at <b class="tabular">₹125/meal all-in</b> — save <b class="tabular">₹88</b> vs. solo order (~₹213 est.).</p>
+                </div>
+              </div>
+
+              <div class="hero-banner">
+                <span class="hero-tag">NEW · ₹0 PLATFORM FEE</span>
+                <h2>Swiggy SafeMeal Pass</h2>
+                <p>Pause-anytime weekly meal subscription from FSSAI-audited kitchens, batched to Block C Gate.</p>
+                <div class="hero-stats">
+                  <div class="hero-stat"><strong class="tabular">₹125</strong><span>All-in / meal</span></div>
+                  <div class="hero-stat"><strong class="tabular">₹625</strong><span>5-day pass</span></div>
+                  <div class="hero-stat"><strong>QR Seal</strong><span>Hygiene log</span></div>
+                </div>
+                <button class="btn-primary" onclick="goToCatalog()">
+                  Explore SafeMeal Pass →
+                </button>
+              </div>
+
+              <div>
+                <div class="section-label">Why SafeMeal Pass Beats Today</div>
+                <div class="eco-grid">
+                  <div class="eco-card"><strong>Hostel Mess</strong><span>No hygiene log · Rigid</span></div>
+                  <div class="eco-card"><strong>Solo Swiggy</strong><span class="tabular">~₹213 (incl. ₹17.58 fee)</span></div>
+                  <div class="eco-card highlight"><strong style="color:var(--orange-dark);">SafeMeal ★</strong><span class="tabular">₹125 all-in · Pauseable</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SCREEN 2: CATALOG -->
+          <section class="screen" id="screen-catalog">
+            <div class="app-header">
+              <div class="loc-wrap">
+                <strong>SafeMeal Weekly Pass</strong>
+                <span>Mon–Fri · Block C Gate Rack #14</span>
+              </div>
+              <span class="pill pill-green">Verified ★</span>
+            </div>
+
+            <div class="pad" style="padding-bottom:8px; background:var(--card);">
+              <div class="slot-switcher">
+                <button class="slot-btn active" id="slotDinner" onclick="setSlot('dinner')">Dinner · 7:30–8:00 PM</button>
+                <button class="slot-btn" id="slotLunch" onclick="setSlot('lunch')">Lunch · 1:00–1:15 PM</button>
+              </div>
+            </div>
+
+            <div class="chips-row" id="filterChips"></div>
+
+            <div class="pad stack">
+              <div id="kitchenList" class="stack"></div>
+
+              <div class="price-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <strong style="font-size:12.5px; color:var(--navy);">5-Day Weekday Pass Breakdown</strong>
+                  <span class="pill pill-green tabular">Saves ₹440 / wk</span>
+                </div>
+                <div class="price-row"><span>5 Weekday Meals (₹120 × 5)</span><span class="tabular">₹600</span></div>
+                <div class="price-row"><span>Batched Gate-Drop Fee (₹5 × 5)</span><span class="tabular">₹25</span></div>
+                <div class="price-row"><span>Platform Fee</span><span><span class="strike tabular">₹87.90</span><b style="color:var(--emerald);">₹0</b></span></div>
+                <div class="price-row"><span>Packaging Fee</span><span><span class="strike tabular">₹50.00</span><b style="color:var(--emerald);">₹0</b></span></div>
+                <div class="price-row total"><span>Total Weekly Pass</span><span class="tabular">₹625</span></div>
+              </div>
+
+              <button class="btn-primary" onclick="goToCheckout()">Proceed to Pay ₹625 →</button>
+            </div>
+          </section>
+
+          <!-- SCREEN 3: CHECKOUT -->
+          <section class="screen" id="screen-checkout">
+            <div class="app-header">
+              <div class="loc-wrap">
+                <strong>Checkout &amp; UPI Pay</strong>
+                <span>Step 4 of 6 · Riya's SafeMeal Week</span>
+              </div>
+              <button class="pill pill-gray" onclick="showScreen('catalog')">← Back</button>
+            </div>
+
+            <div class="pad stack" id="checkoutContent">
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <span class="pill pill-orange" id="coSlotPill">Dinner · 7:30–8:00 PM</span>
+                  <span class="pill pill-green">Mon–Fri</span>
+                </div>
+                <strong style="display:block; font-size:14px; color:var(--navy);" id="coKitchenName">ProteinBowl Kitchen</strong>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="coDishSummary">High-Protein Paneer Bowl</p>
+                <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); font-size:11.5px; color:#334155;">
+                  <div><b>Drop Location:</b> Riya · Block C Rack #14</div>
+                  <div style="margin-top:4px; color:var(--text-muted);"><b>Solo Comparison:</b> ~₹213/meal (₹150 dish + ₹35 delivery + ₹17.58 platform + ₹10 packaging).</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="section-label">Payment Method</div>
+                <div class="stack" style="gap:8px;">
+                  <button class="pay-option selected" id="payUPI" onclick="selectPayment('upi')">
+                    <span class="radio-ring"></span>
+                    <div>
+                      <strong style="display:block; font-size:13px; color:var(--navy);">UPI (GPay / PhonePe / Paytm)</strong>
+                      <span style="font-size:11px; color:var(--text-muted);">₹0 platform fee · Instant activation</span>
+                    </div>
+                  </button>
+                  <button class="pay-option" id="payMoney" onclick="selectPayment('money')">
+                    <span class="radio-ring"></span>
+                    <div>
+                      <strong style="display:block; font-size:13px; color:var(--navy);">Swiggy Money</strong>
+                      <span style="font-size:11px; color:var(--text-muted);">Balance: ₹840 (simulated)</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="price-box">
+                <div class="price-row total" style="border:none; margin:0; padding:0;">
+                  <span>Amount Payable</span>
+                  <span class="tabular">₹625</span>
+                </div>
+              </div>
+
+              <button class="btn-primary" id="payBtn" onclick="processPayment()">Pay ₹625 via UPI</button>
+            </div>
+          </section>
+
+          <!-- SCREEN 4: LIVE DROP & WOW MOMENT -->
+          <section class="screen" id="screen-drop">
+            <div class="app-header">
+              <div class="loc-wrap">
+                <strong>Live Batch Drop</strong>
+                <span>Pass #SM-4821 · Block C Rack #14</span>
+              </div>
+              <span class="pill pill-teal">Batched Drop</span>
+            </div>
+
+            <div class="pad stack">
+              <div class="batch-banner">
+                <div class="batch-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                </div>
+                <div>
+                  <strong style="display:block; font-size:13px;">1 Rider · 10 Meals Batched to Block C</strong>
+                  <span style="font-size:11px; opacity:0.9;">Rider cost: <b class="tabular">₹4.50/meal (est.)</b> vs. ₹35+ solo</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <strong style="font-size:12.5px; color:var(--navy);">Tonight's Batch Timeline</strong>
+                  <span class="pill pill-orange" id="stageBadge">Stage 4 of 4</span>
+                </div>
+                <div class="timeline" id="dropTimeline"></div>
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                  <button class="btn-mini" onclick="advanceDropStage()">Simulate Next Stage</button>
+                  <button class="btn-mini" onclick="jumpToDelivered()">Jump to Rack #14</button>
+                </div>
+              </div>
+
+              <div class="wow-card" id="wowCard">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span class="pill pill-amber">★ WOW MOMENT</span>
+                  <span style="font-size:11px; font-weight:800; color:#92400E;">Block C Rack #14</span>
+                </div>
+                <strong style="display:block; font-size:15px; color:#78350F; margin-bottom:3px;">Box Ready! OTP: <span class="tabular">4821</span></strong>
+                <p style="font-size:11.5px; color:#92400E; margin-bottom:12px;">Verified Clean · Prepped 7:12 PM · Sealed 7:25 PM · 64°C</p>
+                <button class="wow-glow-btn" onclick="openQrModal()">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                  Scan QR Hygiene Trust Stamp
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SCREEN 5: MY PASS -->
+          <section class="screen" id="screen-pass">
+            <div class="app-header">
+              <div class="loc-wrap">
+                <strong>My Weekly Pass</strong>
+                <span>Pause, Swap &amp; Auto-Renew</span>
+              </div>
+              <span class="pill pill-green">Active · #SM-4821</span>
+            </div>
+
+            <div class="pad stack">
+              <div class="card" style="background:linear-gradient(135deg, var(--emerald-soft), #fff); border-color:var(--emerald-border);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <span style="font-size:11px; font-weight:700; color:#166534;">Estimated Monthly Savings</span>
+                    <strong style="display:block; font-size:20px; color:var(--navy);" class="tabular">₹1,760 / mo</strong>
+                    <span style="font-size:10.5px; color:var(--text-muted);">Saves ₹88/meal vs. solo (~₹213 est.)</span>
+                  </div>
+                  <span class="pill pill-green">20 meals/mo</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="section-label">Mon–Fri Rotating Schedule</div>
+                <div class="stack" id="weekSchedule" style="gap:9px;"></div>
+              </div>
+
+              <div class="card">
+                <div class="toggle-row">
+                  <div>
+                    <strong style="display:block; font-size:13px; color:var(--navy);">Auto-Renew Next Week</strong>
+                    <span style="font-size:11px; color:var(--text-muted);" id="renewSubtext">All 5 weekday meals scheduled</span>
+                  </div>
+                  <button class="switch on" id="autoRenewSwitch" onclick="toggleAutoRenew()" aria-label="Toggle auto renew"></button>
+                </div>
+                <div class="price-row total" style="margin-top:10px;">
+                  <span>Next Week Renewal Total</span>
+                  <span class="tabular" id="renewTotal">₹625</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <div class="phone-overlay" id="phoneOverlay" onclick="if(event.target===this) closeOverlay()">
+          <div class="phone-sheet" id="phoneSheetContent"></div>
+        </div>
+        <div class="phone-toast" id="phoneToast"></div>
+
+        <nav class="bottom-nav">
+          <button class="nav-btn active" id="nav-home" onclick="showScreen('home')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Home
+          </button>
+          <button class="nav-btn" id="nav-catalog" onclick="goToCatalog()">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L4 6v6c0 5.5 3.4 9.7 8 10 4.6-.3 8-4.5 8-10V6l-8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+            SafeMeal
+          </button>
+          <button class="nav-btn" id="nav-drop" onclick="goToDrop()">
+            <span class="nav-dot"></span>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Live Drop
+          </button>
+          <button class="nav-btn" id="nav-pass" onclick="goToPass()">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            My Pass
+          </button>
+        </nav>
+      </div>
+    </main>
+
+    <!-- RIGHT RAIL: SIMULATED MCP PREVIEW -->
+    <aside class="rail">
+      <div class="rail-title" style="display:flex; justify-content:space-between; align-items:center;">
+        <span>Swiggy MCP Activity Log</span>
+        <span class="pill pill-teal" style="font-size:9px;">Simulated MCP Preview</span>
+      </div>
+      <div class="mcp-console" id="desktopMcpLog"></div>
+
+      <div class="rail-title">1-Campus Snapshot (Estimate)</div>
+      <div class="econ-card">
+        <div class="econ-row"><span>GMV (3,000 meals/mo)</span><strong class="tabular">₹3,60,000</strong></div>
+        <div class="econ-row"><span>Swiggy Revenue</span><strong class="tabular">₹79,800</strong></div>
+        <div class="econ-row"><span>Variable Cost (est.)</span><strong class="tabular">(₹22,500)</strong></div>
+        <div class="econ-highlight">
+          <span>Contribution Margin</span>
+          <span class="tabular">₹57,300/mo · 15.9%</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="disclaimer-bar">
+    <span>Interactive Prototype · Simulated Data &amp; MCP Calls for Swiggy Food for Thought 2.0</span>
+  </div>
+
+  <script>
+    const KITCHENS = [
+      {
+        id: 'proteinbowl',
+        name: 'ProteinBowl Kitchen',
+        auditDate: 'Dec 18, 2026',
+        prep: '7:12 PM',
+        temp: '64°C',
+        fssai: 'FSSAI-1042-VERIFIED',
+        rating: '4.7',
+        dish: 'High-Protein Paneer Bowl',
+        tags: ['Veg', 'High-Protein', 'Hygiene-Verified'],
+        menu: [
+          'High-Protein Paneer Bowl',
+          'Sprouts & Rajma Rice Bowl',
+          'Dal Khichdi + Curd',
+          'High-Protein Paneer Bowl',
+          'Grilled Chicken Roti Roll'
+        ]
+      },
+      {
+        id: 'homelydal',
+        name: 'Homely Dal & Roti Co.',
+        auditDate: 'Dec 19, 2026',
+        prep: '7:10 PM',
+        temp: '66°C',
+        fssai: 'FSSAI-2088-VERIFIED',
+        rating: '4.6',
+        dish: 'Dal Khichdi + Curd',
+        tags: ['Veg', 'No Added Sugar', 'Hygiene-Verified'],
+        menu: [
+          'Dal Khichdi + Curd',
+          'Sprouts & Rajma Rice Bowl',
+          'High-Protein Paneer Bowl',
+          'Dal Khichdi + Curd',
+          'Sprouts & Rajma Rice Bowl'
+        ]
+      },
+      {
+        id: 'cleanwok',
+        name: 'CleanWok Tiffin Lab',
+        auditDate: 'Dec 20, 2026',
+        prep: '7:14 PM',
+        temp: '65°C',
+        fssai: 'FSSAI-3015-VERIFIED',
+        rating: '4.5',
+        dish: 'Grilled Chicken Roti Roll',
+        tags: ['Non-Veg', 'High-Protein', 'Hygiene-Verified'],
+        menu: [
+          'Grilled Chicken Roti Roll',
+          'High-Protein Paneer Bowl',
+          'Sprouts & Rajma Rice Bowl',
+          'Grilled Chicken Roti Roll',
+          'Dal Khichdi + Curd'
+        ]
+      }
+    ];
+
+    const FILTER_OPTIONS = ['All', 'Hygiene-Verified', 'High-Protein', 'Veg', 'No Added Sugar'];
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+    const DROP_STAGES = [
+      { title: 'Kitchen Prep', time: '7:12 PM', desc: 'Fresh batch cooked at ProteinBowl Kitchen' },
+      { title: 'Sealed & Temp-Logged', time: '7:25 PM', desc: 'Tamper-proof QR seal applied at 64°C' },
+      { title: 'Out in Batch Drop', time: '7:32 PM', desc: '1 rider carrying 10 Block C meals' },
+      { title: 'Dropped at Block C Rack #14', time: '7:45 PM', desc: 'Ready for <2 min contactless pickup' }
+    ];
+    const DEMO_STEPS = [
+      { id: 1, label: 'Trigger', sub: '7:30 PM skipped mess dinner', screen: 'home' },
+      { id: 2, label: 'Find', sub: 'Student Rewards → SafeMeal Pass', screen: 'catalog' },
+      { id: 3, label: 'Choose & AI Swap', sub: 'Hygiene-Verified 5-day pass', screen: 'catalog' },
+      { id: 4, label: 'Pay', sub: '₹625 UPI · ₹0 platform fee', screen: 'checkout' },
+      { id: 5, label: 'Receive', sub: 'Block C Drop + QR Trust Stamp', screen: 'drop', wow: true },
+      { id: 6, label: 'Come Back', sub: '1-tap Pause Monday & Auto-Renew', screen: 'pass' }
+    ];
+
+    let state = {};
+    function initState() {
+      state = {
+        currentScreen: 'home',
+        currentStep: 1,
+        completedSteps: new Set(),
+        activeFilter: 'All',
+        slot: 'dinner',
+        selectedKitchenId: 'proteinbowl',
+        paymentMethod: 'upi',
+        passActive: false,
+        dropStage: 3,
+        autoRenew: true,
+        rating: 0,
+        mcpLogs: [],
+        schedule: DAYS.map((day, idx) => ({
+          day,
+          dish: KITCHENS[0].menu[idx],
+          kitchen: KITCHENS[0].name,
+          paused: false
+        }))
+      };
+    }
+
+    function logMCP(fnName, payload) {
+      const timeStr = new Date().toTimeString().slice(0, 8);
+      state.mcpLogs.unshift({ fnName, payload, timeStr });
+      if (state.mcpLogs.length > 20) state.mcpLogs.pop();
+      renderMCPLogs();
+    }
+
+    function renderMCPLogs() {
+      const el = document.getElementById('desktopMcpLog');
+      if (!el) return;
+      el.innerHTML = state.mcpLogs.map(e => `
+        <div class="mcp-entry">
+          <div class="mcp-entry-head">
+            <span class="mcp-fn">${e.fnName}</span>
+            <span class="mcp-time">${e.timeStr}</span>
+          </div>
+          <div class="mcp-json">${JSON.stringify(e.payload, null, 2)}</div>
+        </div>
+      `).join('') || '<div style="color:#64748B;font-size:11px;">Interact with the phone to stream simulated Swiggy MCP calls…</div>';
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('phoneToast');
+      t.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg><span>${msg}</span>`;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function markStep(step) {
+      for (let i = 1; i < step; i++) state.completedSteps.add(i);
+      state.currentStep = step;
+      renderStepper();
+    }
+
+    function renderStepper() {
+      const el = document.getElementById('desktopStepper');
+      if (!el) return;
+      el.innerHTML = DEMO_STEPS.map(s => {
+        const isDone = state.completedSteps.has(s.id) && state.currentStep !== s.id;
+        const isActive = state.currentStep === s.id;
+        return `
+          <button class="step-btn ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="jumpToStep(${s.id})">
+            <span class="step-num">${isDone ? '✓' : s.id}</span>
+            <span class="step-meta">
+              <strong>${s.label}${s.wow ? '<span class="wow-pill">★ WOW</span>' : ''}</strong>
+              <span>${s.sub}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function jumpToStep(stepId) {
+      closeDrawer();
+      if (stepId === 1) { showScreen('home'); markStep(1); }
+      else if (stepId === 2) { goToCatalog(); }
+      else if (stepId === 3) { goToCatalog(); markStep(3); openKitchenDetail(state.selectedKitchenId); }
+      else if (stepId === 4) { goToCheckout(); }
+      else if (stepId === 5) { goToDrop(); }
+      else if (stepId === 6) { goToPass(); }
+    }
+
+    function showScreen(name) {
+      state.currentScreen = name;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('screen-' + name);
+      if (target) target.classList.add('active');
+      document.getElementById('appViewport').scrollTop = 0;
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const navMap = { home: 'nav-home', catalog: 'nav-catalog', checkout: 'nav-catalog', drop: 'nav-drop', pass: 'nav-pass' };
+      const activeNav = document.getElementById(navMap[name]);
+      if (activeNav) activeNav.classList.add('active');
+      if (state.passActive) document.getElementById('nav-drop').classList.add('has-badge');
+    }
+
+    function goToCatalog() {
+      showScreen('catalog');
+      markStep(2);
+      renderFilters();
+      renderKitchens();
+      logMCP('search_hygiene_verified_kitchens', {
+        campus: 'Block C Hostel',
+        slot: state.slot,
+        filter: state.activeFilter,
+        kitchens: getFilteredKitchens().map(k => k.name)
+      });
+    }
+
+    function goToCheckout() {
+      const k = KITCHENS.find(x => x.id === state.selectedKitchenId);
+      document.getElementById('coSlotPill').textContent = state.slot === 'dinner' ? 'Dinner · 7:30–8:00 PM' : 'Lunch · 1:00–1:15 PM';
+      document.getElementById('coKitchenName').textContent = k.name;
+      document.getElementById('coDishSummary').textContent = k.dish;
+      showScreen('checkout');
+      markStep(4);
+    }
+
+    function goToDrop() { showScreen('drop'); markStep(5); renderDropTimeline(); }
+    function goToPass() { showScreen('pass'); markStep(6); renderWeekSchedule(); }
+
+    function setSlot(slot) {
+      state.slot = slot;
+      document.getElementById('slotDinner').classList.toggle('active', slot === 'dinner');
+      document.getElementById('slotLunch').classList.toggle('active', slot === 'lunch');
+      logMCP('search_hygiene_verified_kitchens', { slot, campus: 'Block C Hostel' });
+      showToast(`Switched to ${slot === 'dinner' ? 'Dinner (7:30 PM)' : 'Lunch (1:00 PM)'} slot`);
+    }
+
+    function renderFilters() {
+      document.getElementById('filterChips').innerHTML = FILTER_OPTIONS.map(f => `
+        <button class="chip ${state.activeFilter === f ? 'active' : ''}" onclick="setFilter('${f}')">${f}</button>
+      `).join('');
+    }
+
+    function setFilter(f) {
+      state.activeFilter = f;
+      renderFilters();
+      renderKitchens();
+      logMCP('search_hygiene_verified_kitchens', { filter: f, matches: getFilteredKitchens().length });
+    }
+
+    function getFilteredKitchens() {
+      return state.activeFilter === 'All' ? KITCHENS : KITCHENS.filter(k => k.tags.includes(state.activeFilter));
+    }
+
+    function renderKitchens() {
+      document.getElementById('kitchenList').innerHTML = getFilteredKitchens().map(k => `
+        <div class="kitchen-card ${state.selectedKitchenId === k.id ? 'selected' : ''}" onclick="selectKitchen('${k.id}')">
+          <div class="k-top">
+            <div>
+              <h3>${k.name}</h3>
+              <span style="font-size:10px;color:var(--text-subtle);">${k.fssai}</span>
+            </div>
+            <span class="k-rating">${k.rating} ★</span>
+          </div>
+          <div class="k-dish">${k.dish}</div>
+          <div class="k-audit">
+            <span>✓ Audited: <b>${k.auditDate}</b></span>
+            <span>Prepped: <b>${k.prep}</b></span>
+            <span>Temp: <b>${k.temp}</b></span>
+          </div>
+          <div class="k-tags">
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              ${k.tags.map(t => `<span class="pill ${t === 'Hygiene-Verified' ? 'pill-green' : 'pill-gray'}">${t}</span>`).join('')}
+            </div>
+            <button class="pill pill-orange" onclick="event.stopPropagation(); openKitchenDetail('${k.id}')">Menu &amp; AI Swap →</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectKitchen(id) {
+      state.selectedKitchenId = id;
+      const k = KITCHENS.find(x => x.id === id);
+      state.schedule = DAYS.map((day, i) => ({ day, dish: k.menu[i], kitchen: k.name, paused: false }));
+      renderKitchens();
+      markStep(3);
+      logMCP('verify_hygiene_audit', { kitchen: k.name, fssai: k.fssai, inspected: k.auditDate, dispatch_temp: k.temp, status: 'PASSED' });
+    }
+
+    function openOverlay(html) {
+      document.getElementById('phoneSheetContent').innerHTML = html;
+      document.getElementById('phoneOverlay').classList.add('open');
+    }
+    function closeOverlay() { document.getElementById('phoneOverlay').classList.remove('open'); }
+
+    function openKitchenDetail(id) {
+      selectKitchen(id);
+      const k = KITCHENS.find(x => x.id === id);
+      openOverlay(`
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <h3>${k.name}</h3>
+            <span style="font-size:11px;color:var(--text-muted);">${k.fssai} · Inspected ${k.auditDate}</span>
+          </div>
+          <button class="close-btn" onclick="closeOverlay()">✕</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
+          ${['Gloves & Hairnets', 'Clean Prep Surface', 'Filtered Water', 'Temp ' + k.temp].map(c => `
+            <div style="font-size:11px;font-weight:700;color:#166534;background:var(--emerald-soft);padding:6px 8px;border-radius:8px;border:1px solid var(--emerald-border);">✓ ${c}</div>
+          `).join('')}
+        </div>
+        <div class="section-label">Rotating 14-Day Menu Preview (Week 1)</div>
+        <div class="stack" style="gap:6px;margin-bottom:14px;">
+          ${DAYS.map((d, i) => `
+            <div style="display:flex;justify-content:space-between;font-size:12px;padding:7px 9px;background:#F8FAFC;border-radius:9px;border:1px solid var(--border);">
+              <strong style="color:var(--navy);">${d.slice(0,3)}</strong>
+              <span>${k.menu[i]}</span>
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn-secondary" style="background:var(--teal);margin-bottom:8px;" onclick="openAiSwapSheet()">✨ AI Meal Swap (Swiggy MCP)</button>
+        <button class="btn-primary" onclick="closeOverlay(); goToCheckout();">Select Pass &amp; Pay ₹625 →</button>
+      `);
+    }
+
+    function openAiSwapSheet() {
+      openOverlay(`
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3>AI Meal-Swap Helper</h3>
+          <button class="close-btn" onclick="closeOverlay()">✕</button>
+        </div>
+        <p style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;">Tap a prompt to run a simulated <b>ai_meal_swap</b> tool call:</p>
+        <button class="prompt-btn" onclick="runAiPrompt('wed_veg')"><span>“Swap Wed to Sprouts &amp; Rajma Rice Bowl”</span><span>→</span></button>
+        <button class="prompt-btn" onclick="runAiPrompt('protein')"><span>“Max protein weekday plan”</span><span>→</span></button>
+        <button class="prompt-btn" onclick="runAiPrompt('audit')"><span>“Verify kitchen audit &amp; temp log”</span><span>→</span></button>
+        <div id="aiResultBox" style="margin-top:10px;"></div>
+      `);
+    }
+
+    function runAiPrompt(type) {
+      const box = document.getElementById('aiResultBox');
+      box.innerHTML = `<div style="display:flex;align-items:center;gap:8px;padding:10px;background:#0B1226;color:#38BDF8;border-radius:10px;font-size:11px;font-family:monospace;"><span class="spinner" style="width:14px;height:14px;"></span>Calling simulated Swiggy MCP…</div>`;
+      setTimeout(() => {
+        if (type === 'wed_veg') {
+          state.schedule[2].dish = 'Sprouts & Rajma Rice Bowl';
+          state.schedule[2].kitchen = 'Homely Dal & Roti Co.';
+          logMCP('ai_meal_swap', { day: 'Wednesday', swapped_to: 'Sprouts & Rajma Rice Bowl', kitchen: 'Homely Dal & Roti Co.' });
+          box.innerHTML = `<div style="padding:11px;background:var(--emerald-soft);border:1px solid var(--emerald-border);border-radius:10px;font-size:12px;color:#166534;"><b>✓ Swapped Wednesday:</b> Sprouts &amp; Rajma Rice Bowl</div>`;
+        } else if (type === 'protein') {
+          state.schedule[0].dish = 'High-Protein Paneer Bowl';
+          state.schedule[3].dish = 'Grilled Chicken Roti Roll';
+          logMCP('ai_meal_swap', { goal: 'high_protein_week', meals_updated: 2, avg_protein_g: 34 });
+          box.innerHTML = `<div style="padding:11px;background:var(--emerald-soft);border:1px solid var(--emerald-border);border-radius:10px;font-size:12px;color:#166534;"><b>✓ Updated:</b> Avg ~34g protein/meal across Mon &amp; Thu.</div>`;
+        } else {
+          const k = KITCHENS.find(x => x.id === state.selectedKitchenId);
+          logMCP('verify_hygiene_audit', { kitchen: k.name, fssai: k.fssai, audited: k.auditDate, prepped: k.prep, temp: k.temp });
+          box.innerHTML = `<div style="padding:11px;background:var(--emerald-soft);border:1px solid var(--emerald-border);border-radius:10px;font-size:12px;color:#166534;"><b>✓ Verified Clean:</b> ${k.name} · ${k.temp} · ${k.auditDate}</div>`;
+        }
+        box.innerHTML += `<button class="btn-primary" style="margin-top:10px;" onclick="closeOverlay(); goToCheckout();">Confirm &amp; Pay ₹625 →</button>`;
+        showToast('AI Meal Swap applied!');
+      }, 600);
+    }
+
+    function selectPayment(method) {
+      state.paymentMethod = method;
+      document.getElementById('payUPI').classList.toggle('selected', method === 'upi');
+      document.getElementById('payMoney').classList.toggle('selected', method === 'money');
+      document.getElementById('payBtn').textContent = method === 'upi' ? 'Pay ₹625 via UPI' : 'Pay ₹625 via Swiggy Money';
+    }
+
+    function processPayment() {
+      const btn = document.getElementById('payBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Processing…`;
+      setTimeout(() => {
+        state.passActive = true;
+        state.completedSteps.add(4);
+        document.getElementById('nav-drop').classList.add('has-badge');
+        logMCP('create_weekly_pass_order', {
+          pass_id: 'SM-4821',
+          persona: 'Riya (Block C)',
+          kitchen: KITCHENS.find(k => k.id === state.selectedKitchenId).name,
+          meals: 5,
+          total_inr: 625,
+          platform_fee_inr: 0,
+          payment: state.paymentMethod.toUpperCase()
+        });
+        document.getElementById('checkoutContent').innerHTML = `
+          <div class="success-card">
+            <div class="success-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span class="pill pill-green" style="margin-bottom:8px;">UPI Payment Successful</span>
+            <h2 style="font-size:19px;font-weight:800;color:var(--navy);margin-bottom:4px;">Pass Active! #SM-4821</h2>
+            <p style="font-size:12px;color:#166534;margin-bottom:16px;">Mon–Fri batched drop confirmed at Block C Rack #14.</p>
+            <div class="stack" style="gap:8px;">
+              <button class="btn-primary" onclick="goToDrop()">Track Batch Drop →</button>
+              <button class="btn-secondary" onclick="goToPass()">Manage Weekly Pass</button>
+            </div>
+          </div>
+        `;
+        showToast('Pass #SM-4821 Activated!');
+      }, 900);
+    }
+
+    function renderDropTimeline() {
+      document.getElementById('stageBadge').textContent = `Stage ${state.dropStage + 1} of 4`;
+      document.getElementById('dropTimeline').innerHTML = DROP_STAGES.map((st, idx) => {
+        const cls = idx < state.dropStage ? 'done' : idx === state.dropStage ? 'current' : '';
+        return `
+          <div class="tl-item ${cls}">
+            <div class="tl-dot">${idx <= state.dropStage ? '✓' : idx + 1}</div>
+            <div class="tl-body">
+              <strong>${st.title} <span style="font-weight:500;color:var(--text-subtle);font-size:10.5px;">· ${st.time}</span></strong>
+              <span>${st.desc}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('wowCard').style.opacity = state.dropStage === 3 ? '1' : '0.6';
+    }
+
+    function advanceDropStage() {
+      state.dropStage = (state.dropStage + 1) % 4;
+      renderDropTimeline();
+      showToast(`Stage: ${DROP_STAGES[state.dropStage].title}`);
+    }
+    function jumpToDelivered() {
+      state.dropStage = 3;
+      renderDropTimeline();
+      showToast('Dropped at Block C Rack #14!');
+    }
+
+    function openQrModal() {
+      const k = KITCHENS.find(x => x.id === state.selectedKitchenId);
+      logMCP('verify_qr_hygiene_seal', {
+        status: 'Verified Clean',
+        prepped: '7:12 PM',
+        sealed: '7:25 PM',
+        temp: '64°C',
+        location: 'Block C Rack #14',
+        kitchen: k.name
+      });
+      openOverlay(`
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3>QR Hygiene Trust Stamp</h3>
+          <button class="close-btn" onclick="closeOverlay()">✕</button>
+        </div>
+        <div style="text-align:center;background:var(--emerald-soft);border:1.5px solid var(--emerald-border);border-radius:14px;padding:12px;margin-bottom:12px;">
+          <div style="font-size:11.5px;font-weight:800;color:#166534;margin-bottom:8px;">
+            ✓ Verified Clean · Prepped 7:12 PM · Sealed 7:25 PM · 64°C · Block C Rack #14
+          </div>
+          <div style="background:#fff;display:inline-block;padding:10px;border-radius:12px;border:1px solid var(--border);">
+            <svg width="108" height="108" viewBox="0 0 100 100" fill="#0F1F4B">
+              <rect x="4" y="4" width="28" height="28" rx="4" fill="none" stroke="#0F1F4B" stroke-width="5"/><rect x="12" y="12" width="12" height="12" rx="2"/>
+              <rect x="68" y="4" width="28" height="28" rx="4" fill="none" stroke="#0F1F4B" stroke-width="5"/><rect x="76" y="12" width="12" height="12" rx="2"/>
+              <rect x="4" y="68" width="28" height="28" rx="4" fill="none" stroke="#0F1F4B" stroke-width="5"/><rect x="12" y="76" width="12" height="12" rx="2"/>
+              <rect x="42" y="8" width="8" height="8"/><rect x="54" y="16" width="8" height="8"/><rect x="42" y="26" width="8" height="8"/>
+              <rect x="8" y="42" width="8" height="8"/><rect x="20" y="50" width="8" height="8"/><rect x="34" y="42" width="12" height="12"/>
+              <rect x="52" y="42" width="8" height="8"/><rect x="68" y="42" width="12" height="8"/><rect x="86" y="42" width="8" height="14"/>
+              <rect x="44" y="62" width="10" height="10"/><rect x="62" y="60" width="8" height="8"/><rect x="76" y="64" width="12" height="12"/>
+              <rect x="46" y="80" width="12" height="10"/><rect x="66" y="84" width="10" height="8"/><rect x="82" y="82" width="10" height="10"/>
+            </svg>
+          </div>
+        </div>
+        <div class="stack" style="gap:5px;font-size:12px;background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;"><span>Kitchen</span><strong>${k.name}</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>FSSAI Audit Date</span><strong>${k.auditDate}</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Prepped / Sealed</span><strong>7:12 PM / 7:25 PM</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Dispatch Temp</span><strong>64°C</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Drop Rack</span><strong>Block C Rack #14</strong></div>
+        </div>
+        <div style="text-align:center;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--navy);">Rate tonight's SafeMeal</span>
+          <div class="star-row" id="starRow">
+            ${[1,2,3,4,5].map(n => `
+              <button class="star-btn ${state.rating >= n ? 'lit' : ''}" onclick="setRating(${n})" aria-label="Rate ${n} stars">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <button class="btn-primary" onclick="confirmPickup()">Confirm Pickup &amp; Go to My Pass</button>
+      `);
+    }
+
+    function setRating(n) {
+      state.rating = n;
+      document.querySelectorAll('#starRow .star-btn').forEach((b, idx) => b.classList.toggle('lit', idx < n));
+    }
+    function confirmPickup() {
+      closeOverlay();
+      state.completedSteps.add(5);
+      showToast(`Pickup confirmed${state.rating ? ` · Rated ${state.rating}★` : ''}!`);
+      setTimeout(() => goToPass(), 550);
+    }
+
+    function renderWeekSchedule() {
+      document.getElementById('weekSchedule').innerHTML = state.schedule.map((item, idx) => `
+        <div class="day-card ${item.paused ? 'paused' : ''}">
+          <div class="day-top">
+            <span class="day-name">${item.day}</span>
+            ${item.paused
+              ? '<span class="pill pill-amber">Paused — ₹125 credited</span>'
+              : (idx === 0 ? '<span class="pill pill-orange">1-tap Pause Mon</span>' : '<span class="pill pill-green">Scheduled</span>')}
+          </div>
+          <div class="day-dish">${item.dish}</div>
+          <div class="day-kitchen">${item.kitchen} · Block C Rack #14</div>
+          <div class="day-actions">
+            <button class="btn-mini ${item.paused ? 'resume' : (idx === 0 ? 'pause-hint' : '')}" onclick="togglePauseDay(${idx})">
+              ${item.paused ? 'Resume' : 'Pause Day'}
+            </button>
+            <button class="btn-mini" onclick="swapDayDish(${idx})">Swap Dish</button>
+          </div>
+        </div>
+      `).join('');
+      updateRenewalTotal();
+    }
+
+    function togglePauseDay(idx) {
+      const item = state.schedule[idx];
+      item.paused = !item.paused;
+      renderWeekSchedule();
+      logMCP('pause_meal_day', { day: item.day, status: item.paused ? 'PAUSED' : 'RESUMED', credit_inr: item.paused ? 125 : 0 });
+      showToast(item.paused ? `${item.day} paused — ₹125 credited!` : `${item.day} resumed!`);
+    }
+
+    function swapDayDish(idx) {
+      const item = state.schedule[idx];
+      const nextK = KITCHENS[(KITCHENS.findIndex(k => k.name === item.kitchen) + 1) % KITCHENS.length];
+      item.kitchen = nextK.name;
+      item.dish = nextK.menu[idx];
+      renderWeekSchedule();
+      logMCP('ai_meal_swap', { day: item.day, kitchen: item.kitchen, new_dish: item.dish });
+      showToast(`${item.day} swapped to ${item.kitchen}`);
+    }
+
+    function updateRenewalTotal() {
+      const pausedCount = state.schedule.filter(d => d.paused).length;
+      document.getElementById('renewTotal').textContent = `₹${Math.max(0, 625 - pausedCount * 125)}`;
+      document.getElementById('renewSubtext').textContent = pausedCount > 0
+        ? `₹${pausedCount * 125} paused credit applied`
+        : 'All 5 weekday meals scheduled';
+    }
+
+    function toggleAutoRenew() {
+      state.autoRenew = !state.autoRenew;
+      document.getElementById('autoRenewSwitch').classList.toggle('on', state.autoRenew);
+      showToast(`Auto-Renew ${state.autoRenew ? 'ON' : 'OFF'}`);
+    }
+
+    function openEconModal() { document.getElementById('econModal').classList.add('open'); }
+    function closeEconModal() { document.getElementById('econModal').classList.remove('open'); }
+
+    function openDrawer(mode) {
+      const drawer = document.getElementById('mobileDrawer');
+      document.getElementById('drawerTitle').textContent = mode === 'steps' ? "Riya's 6 Demo Steps" : 'Simulated MCP Preview';
+      document.getElementById('drawerBody').innerHTML = mode === 'steps'
+        ? document.getElementById('desktopStepper').innerHTML
+        : `<div class="mcp-console" style="max-height:55vh;">${document.getElementById('desktopMcpLog').innerHTML}</div>`;
+      drawer.classList.add('open');
+    }
+    function closeDrawer() { document.getElementById('mobileDrawer').classList.remove('open'); }
+
+    function resetDemo() {
+      initState();
+      document.getElementById('nav-drop').classList.remove('has-badge');
+      renderStepper();
+      renderMCPLogs();
+      showScreen('home');
+      logMCP('verify_student_id', { persona: 'Riya · 2nd-Year B.Tech Hosteller', block: 'Block C', id: 'STU-2026', verified: true });
+      showToast('Demo reset to Step 1');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initState();
+      renderStepper();
+      renderFilters();
+      renderKitchens();
+      renderDropTimeline();
+      renderWeekSchedule();
+      logMCP('verify_student_id', { persona: 'Riya · 2nd-Year B.Tech Hosteller', block: 'Block C', id: 'STU-2026', verified: true });
+    });
+  </script>
+</body>
+</html>
