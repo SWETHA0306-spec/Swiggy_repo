@@ -798,7 +798,7 @@
       <div class="phone-frame">
 
         <div class="status-bar">
-          <span class="status-time">7:30</span>
+          <span class="status-time" id="statusTime">7:30</span>
           <div class="dynamic-island"><span class="island-lens"></span></div>
           <div class="status-icons">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="10" width="3" height="10" rx="1"/><rect x="12" y="6" width="3" height="14" rx="1"/><rect x="17" y="2" width="3" height="18" rx="1"/></svg>
@@ -976,7 +976,7 @@
                 </div>
                 <div>
                   <strong style="display:block; font-size:13px;">1 Rider · 10 Meals Batched to Block C</strong>
-                  <span style="font-size:11px; opacity:0.9;">Rider cost: <b class="tabular">₹4.50/meal (est.)</b> vs. ₹35+ solo</span>
+                  <span style="font-size:11px; opacity:0.9;" id="liveBatchMeta">Rider cost: <b class="tabular">₹4.50/meal (est.)</b> · Arriving in <b class="tabular" id="liveEta">8 min</b></span>
                 </div>
               </div>
 
@@ -1201,6 +1201,40 @@
           paused: false
         }))
       };
+      try {
+        const saved = JSON.parse(localStorage.getItem('safeMealPrototype') || 'null');
+        if (saved) {
+          state.currentStep = saved.currentStep || 1;
+          state.completedSteps = new Set(saved.completedSteps || []);
+          state.slot = saved.slot || 'dinner';
+          state.selectedKitchenId = saved.selectedKitchenId || 'proteinbowl';
+          state.paymentMethod = saved.paymentMethod || 'upi';
+          state.passActive = Boolean(saved.passActive);
+          state.dropStage = Number.isInteger(saved.dropStage) ? saved.dropStage : 3;
+          state.autoRenew = saved.autoRenew !== false;
+          state.rating = saved.rating || 0;
+          state.schedule = saved.schedule?.length === 5 ? saved.schedule : state.schedule;
+        }
+      } catch (_) {
+        localStorage.removeItem('safeMealPrototype');
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('safeMealPrototype', JSON.stringify({
+          currentStep: state.currentStep,
+          completedSteps: [...state.completedSteps],
+          slot: state.slot,
+          selectedKitchenId: state.selectedKitchenId,
+          paymentMethod: state.paymentMethod,
+          passActive: state.passActive,
+          dropStage: state.dropStage,
+          autoRenew: state.autoRenew,
+          rating: state.rating,
+          schedule: state.schedule
+        }));
+      } catch (_) {}
     }
 
     function logMCP(fnName, payload) {
@@ -1236,6 +1270,7 @@
     function markStep(step) {
       for (let i = 1; i < step; i++) state.completedSteps.add(i);
       state.currentStep = step;
+      saveState();
       renderStepper();
     }
 
@@ -1308,6 +1343,7 @@
 
     function setSlot(slot) {
       state.slot = slot;
+      saveState();
       document.getElementById('slotDinner').classList.toggle('active', slot === 'dinner');
       document.getElementById('slotLunch').classList.toggle('active', slot === 'lunch');
       logMCP('search_hygiene_verified_kitchens', { slot, campus: 'Block C Hostel' });
@@ -1361,6 +1397,7 @@
       state.selectedKitchenId = id;
       const k = KITCHENS.find(x => x.id === id);
       state.schedule = DAYS.map((day, i) => ({ day, dish: k.menu[i], kitchen: k.name, paused: false }));
+      saveState();
       renderKitchens();
       markStep(3);
       logMCP('verify_hygiene_audit', { kitchen: k.name, fssai: k.fssai, inspected: k.auditDate, dispatch_temp: k.temp, status: 'PASSED' });
@@ -1444,6 +1481,7 @@
 
     function selectPayment(method) {
       state.paymentMethod = method;
+      saveState();
       document.getElementById('payUPI').classList.toggle('selected', method === 'upi');
       document.getElementById('payMoney').classList.toggle('selected', method === 'money');
       document.getElementById('payBtn').textContent = method === 'upi' ? 'Pay ₹625 via UPI' : 'Pay ₹625 via Swiggy Money';
@@ -1456,6 +1494,7 @@
       setTimeout(() => {
         state.passActive = true;
         state.completedSteps.add(4);
+        saveState();
         document.getElementById('nav-drop').classList.add('has-badge');
         logMCP('create_weekly_pass_order', {
           pass_id: 'SM-4821',
@@ -1471,7 +1510,7 @@
             <div class="success-icon">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
-            <span class="pill pill-green" style="margin-bottom:8px;">UPI Payment Successful</span>
+            <span class="pill pill-green" style="margin-bottom:8px;">${state.paymentMethod === 'upi' ? 'UPI' : 'Swiggy Money'} Payment Successful</span>
             <h2 style="font-size:19px;font-weight:800;color:var(--navy);margin-bottom:4px;">Pass Active! #SM-4821</h2>
             <p style="font-size:12px;color:#166534;margin-bottom:16px;">Mon–Fri batched drop confirmed at Block C Rack #14.</p>
             <div class="stack" style="gap:8px;">
@@ -1503,11 +1542,13 @@
 
     function advanceDropStage() {
       state.dropStage = (state.dropStage + 1) % 4;
+      saveState();
       renderDropTimeline();
       showToast(`Stage: ${DROP_STAGES[state.dropStage].title}`);
     }
     function jumpToDelivered() {
       state.dropStage = 3;
+      saveState();
       renderDropTimeline();
       showToast('Dropped at Block C Rack #14!');
     }
@@ -1568,6 +1609,7 @@
 
     function setRating(n) {
       state.rating = n;
+      saveState();
       document.querySelectorAll('#starRow .star-btn').forEach((b, idx) => b.classList.toggle('lit', idx < n));
     }
     function confirmPickup() {
@@ -1602,6 +1644,7 @@
     function togglePauseDay(idx) {
       const item = state.schedule[idx];
       item.paused = !item.paused;
+      saveState();
       renderWeekSchedule();
       logMCP('pause_meal_day', { day: item.day, status: item.paused ? 'PAUSED' : 'RESUMED', credit_inr: item.paused ? 125 : 0 });
       showToast(item.paused ? `${item.day} paused — ₹125 credited!` : `${item.day} resumed!`);
@@ -1612,6 +1655,7 @@
       const nextK = KITCHENS[(KITCHENS.findIndex(k => k.name === item.kitchen) + 1) % KITCHENS.length];
       item.kitchen = nextK.name;
       item.dish = nextK.menu[idx];
+      saveState();
       renderWeekSchedule();
       logMCP('ai_meal_swap', { day: item.day, kitchen: item.kitchen, new_dish: item.dish });
       showToast(`${item.day} swapped to ${item.kitchen}`);
@@ -1627,6 +1671,7 @@
 
     function toggleAutoRenew() {
       state.autoRenew = !state.autoRenew;
+      saveState();
       document.getElementById('autoRenewSwitch').classList.toggle('on', state.autoRenew);
       showToast(`Auto-Renew ${state.autoRenew ? 'ON' : 'OFF'}`);
     }
@@ -1646,6 +1691,8 @@
 
     function resetDemo() {
       initState();
+      localStorage.removeItem('safeMealPrototype');
+      initState();
       document.getElementById('nav-drop').classList.remove('has-badge');
       renderStepper();
       renderMCPLogs();
@@ -1662,6 +1709,17 @@
       renderDropTimeline();
       renderWeekSchedule();
       logMCP('verify_student_id', { persona: 'Riya · 2nd-Year B.Tech Hosteller', block: 'Block C', id: 'STU-2026', verified: true });
+      const statusClock = document.getElementById('statusTime');
+      const liveEta = document.getElementById('liveEta');
+      let etaMinutes = 8;
+      setInterval(() => {
+        statusClock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+        if (liveEta && state.passActive) {
+          etaMinutes = etaMinutes > 2 ? etaMinutes - 1 : 1;
+          liveEta.textContent = `${etaMinutes} min`;
+        }
+      }, 30000);
+      statusClock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
     });
   </script>
 </body>

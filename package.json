@@ -1,0 +1,8 @@
+{
+  "name": "swiggy-safemeal-prototype",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  }
+}
